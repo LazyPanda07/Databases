@@ -19,6 +19,7 @@ inline constexpr Oid DOUBLE = 701;
 inline constexpr Oid CHARN = 1042;
 inline constexpr Oid VARCHAR = 1043;
 inline constexpr Oid NUMERIC = 1700;
+inline constexpr Oid JSONB = 3802;
 
 static void deleter(PGresult* ptr);
 
@@ -194,6 +195,7 @@ namespace database
 					case TEXT:
 					case CHARN:
 					case VARCHAR:
+					case JSONB:
 						value = valueAsString;
 
 						break;
