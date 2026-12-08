@@ -26,6 +26,7 @@ add_library(
 	src/Exceptions/DatabaseException.cpp
 	src/Queries/RawQuery.cpp
 	src/Queries/CreateTableQuery.cpp
+	src/Queries/EmptyQuery.cpp
 )
 
 if (DEFINED ENV{MARCH} AND NOT "$ENV{MARCH}" STREQUAL "")
