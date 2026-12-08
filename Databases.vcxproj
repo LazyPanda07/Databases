@@ -22,6 +22,7 @@
     <ClInclude Include="include\Implementations\SqliteDatabase.h" />
     <ClInclude Include="include\Implementations\SqliteTable.h" />
     <ClInclude Include="include\Queries\CreateTableQuery.h" />
+    <ClInclude Include="include\Queries\EmptyQuery.h" />
     <ClInclude Include="include\Queries\IQuery.h" />
     <ClInclude Include="include\Queries\RawQuery.h" />
     <ClInclude Include="include\SqlResult.h" />
@@ -40,6 +41,7 @@
     <ClCompile Include="src\Implementations\SqliteDatabase.cpp" />
     <ClCompile Include="src\Implementations\SqliteTable.cpp" />
     <ClCompile Include="src\Queries\CreateTableQuery.cpp" />
+    <ClCompile Include="src\Queries\EmptyQuery.cpp" />
     <ClCompile Include="src\Queries\RawQuery.cpp" />
     <ClCompile Include="src\SqlResult.cpp" />
     <ClCompile Include="src\SqlValue.cpp" />

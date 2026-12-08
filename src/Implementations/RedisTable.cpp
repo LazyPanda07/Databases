@@ -30,8 +30,14 @@ namespace database
 		return new RedisTable("", query, database);
 	}
 
-	RedisTable::RedisTable(std::string_view tableName, const IQuery& query, Database* database) :
+	RedisTable::RedisTable(std::string_view tableName, Database* database) :
 		Table(tableName, database)
+	{
+
+	}
+
+	RedisTable::RedisTable(std::string_view tableName, const IQuery& query, Database* database) :
+		RedisTable(tableName, database)
 	{
 
 	}

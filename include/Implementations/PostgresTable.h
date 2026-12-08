@@ -22,6 +22,8 @@ namespace database
 		PGconn* getConnection() const;
 
 	public:
+		PostgresTable(std::string_view tableName, Database* database);
+
 		PostgresTable(std::string_view tableName, const IQuery& query, Database* database);
 
 		SqlResult execute(const IQuery& query, const std::vector<SqlValue>& values) override;

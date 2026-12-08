@@ -6,20 +6,21 @@
 
 #include "Implementations/PostgresDatabase.h"
 #include "Exceptions/DatabaseException.h"
+#include "Queries/EmptyQuery.h"
 
-inline constexpr Oid BOOLEAN = 16;
-inline constexpr Oid BYTEA = 17;
-inline constexpr Oid NAME = 19;
-inline constexpr Oid BIGINT = 20;
-inline constexpr Oid SMALLINT = 21;
-inline constexpr Oid INTEGER = 23;
-inline constexpr Oid TEXT = 25;
-inline constexpr Oid REAL = 700;
-inline constexpr Oid DOUBLE = 701;
-inline constexpr Oid CHARN = 1042;
-inline constexpr Oid VARCHAR = 1043;
-inline constexpr Oid NUMERIC = 1700;
-inline constexpr Oid JSONB = 3802;
+static inline constexpr Oid BOOLEAN = 16;
+static inline constexpr Oid BYTEA = 17;
+static inline constexpr Oid NAME = 19;
+static inline constexpr Oid BIGINT = 20;
+static inline constexpr Oid SMALLINT = 21;
+static inline constexpr Oid INTEGER = 23;
+static inline constexpr Oid TEXT = 25;
+static inline constexpr Oid REAL = 700;
+static inline constexpr Oid DOUBLE = 701;
+static inline constexpr Oid CHARN = 1042;
+static inline constexpr Oid VARCHAR = 1043;
+static inline constexpr Oid NUMERIC = 1700;
+static inline constexpr Oid JSONB = 3802;
 
 static void deleter(PGresult* ptr);
 
@@ -32,11 +33,22 @@ namespace database
 
 	Table* PostgresTable::createTable(std::string_view tableName, const IQuery& query, Database* database)
 	{
+		if (dynamic_cast<const EmptyQuery*>(&query))
+		{
+			return new PostgresTable(tableName, database);
+		}
+
 		return new PostgresTable(tableName, query, database);
 	}
 
-	PostgresTable::PostgresTable(std::string_view tableName, const IQuery& query, Database* database) :
+	PostgresTable::PostgresTable(std::string_view tableName, Database* database) :
 		Table(tableName, database)
+	{
+
+	}
+
+	PostgresTable::PostgresTable(std::string_view tableName, const IQuery& query, Database* database) :
+		PostgresTable(tableName, database)
 	{
 		PGconn* connection = this->getConnection();
 		std::unique_ptr<PGresult, decltype(&deleter)> result(PQexec(connection, query.getQuery().data()), &deleter);
@@ -151,8 +163,8 @@ namespace database
 				for (int col = 0; col < cols; col++)
 				{
 					char* valueAsString = PQgetvalue(pqresult.get(), row, col);
-					SqlValue value;
 					bool skip = false;
+					SqlValue value;
 
 					if (PQgetisnull(pqresult.get(), row, col))
 					{

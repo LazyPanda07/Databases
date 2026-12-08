@@ -17,6 +17,8 @@ namespace database
 		static Table* createTable(std::string_view tableName, const IQuery& query, Database* database);
 
 	public:
+		RedisTable(std::string_view tableName, Database* database);
+
 		RedisTable(std::string_view tableName, const IQuery& query, Database* database);
 
 		SqlResult execute(const IQuery& query, const std::vector<SqlValue>& values) override;

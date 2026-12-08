@@ -22,6 +22,8 @@ namespace database
 		sqlite3* getConnection() const;
 
 	public:
+		SqliteTable(std::string_view tableName, Database* database);
+
 		SqliteTable(std::string_view tableName, const IQuery& query, Database* database);
 
 		SqlResult execute(const IQuery& query, const std::vector<SqlValue>& values) override;

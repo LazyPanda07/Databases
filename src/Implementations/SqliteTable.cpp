@@ -6,6 +6,9 @@
 
 #include "Implementations/SqliteDatabase.h"
 #include "Exceptions/DatabaseException.h"
+#include "Queries/EmptyQuery.h"
+
+static void deleter(sqlite3_stmt* ptr);
 
 namespace database
 {
@@ -16,11 +19,22 @@ namespace database
 
 	Table* SqliteTable::createTable(std::string_view tableName, const IQuery& query, Database* database)
 	{
+		if (dynamic_cast<const EmptyQuery*>(&query))
+		{
+			return new SqliteTable(tableName, database);
+		}
+
 		return new SqliteTable(tableName, query, database);
 	}
 
-	SqliteTable::SqliteTable(std::string_view tableName, const IQuery& query, Database* database) :
+	SqliteTable::SqliteTable(std::string_view tableName, Database* database) :
 		Table(tableName, database)
+	{
+
+	}
+
+	SqliteTable::SqliteTable(std::string_view tableName, const IQuery& query, Database* database) :
+		SqliteTable(tableName, database)
 	{
 		sqlite3* connection = this->getConnection();
 		char* errorMessage = nullptr;
@@ -46,11 +60,7 @@ namespace database
 			throw exception::DatabaseException(sqlite3_errmsg(connection));
 		}
 
-		auto deleter = [](sqlite3_stmt* ptr)
-			{
-				sqlite3_finalize(ptr);
-			};
-		std::unique_ptr<sqlite3_stmt, decltype(deleter)> finalizer(statement, deleter);
+		std::unique_ptr<sqlite3_stmt, decltype(&deleter)> finalizer(statement, &deleter);
 		SqlResult result;
 		int currentIndex = 1;
 
@@ -171,3 +181,8 @@ namespace database
 		return result;
 	}
 }
+
+void deleter(sqlite3_stmt* ptr)
+{
+	sqlite3_finalize(ptr);
+};
