@@ -43,6 +43,41 @@ jobs:
         name: sqlite_windows
         path: sqlite_windows
 
+
+  windows-aarch64-build:
+    runs-on: windows-11-arm
+
+    steps:
+    - name: Get SQLite
+      uses: actions/checkout@v7
+      with:
+        repository: sqlite/sqlite
+        ref: ${{ env.SQLITE_TAG }}
+
+    - name: Enable NMake
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+        
+    - name: Build
+      run: |
+          nmake /f Makefile.msc
+          nmake /f Makefile.msc sqlite3.c
+
+    - name: Prepare
+      shell: bash
+      run: |
+          mkdir -p sqlite_windows_aarch64/dll
+          mkdir sqlite_windows_aarch64/lib
+          mkdir sqlite_windows_aarch64/include
+          mv sqlite3.dll sqlite_windows_aarch64/dll
+          mv sqlite3.lib sqlite_windows_aarch64/lib
+          mv sqlite3.h sqlite_windows_aarch64/include
+
+    - name: Upload SQLite
+      uses: actions/upload-artifact@v7
+      with:
+        name: sqlite_windows_aarch64
+        path: sqlite_windows_aarch64
+
     
   linux-build:
     runs-on: ubuntu-latest
