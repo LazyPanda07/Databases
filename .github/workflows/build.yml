@@ -38,6 +38,33 @@ jobs:
         path: build/Databases
   
 
+  windows-aarch64-build:
+    runs-on: windows-11-arm
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+
+    steps:
+    - uses: actions/checkout@v7
+  
+    - name: Enable NMake
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+
+    - name: Build
+      run: |
+          mkdir build 
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} -DCMAKE_INSTALL_PREFIX=Databases -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ matrix.configuration }}_WindowsARM
+        path: build/Databases
+
+
   linux-build:
     runs-on: ubuntu-latest
     container: 
@@ -149,6 +176,78 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: ${{ matrix.configuration }}_Windows
+        path: Databases
+        
+    - name: Enable NMake
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+
+    - name: Install wait-for-service[redis]
+      run: python -m pip install wait-for-service[redis]
+
+    - name: Start Postgres
+      run: |
+          Set-Service postgresql-x64-17 -StartupType Manual
+          Start-Service postgresql-x64-17
+
+    - name: Check Postgres
+      run: |
+        & "$env:PGBIN\pg_isready.exe" -h localhost -p 5432
+
+        if ($LASTEXITCODE -ne 0) {
+          throw "PostgreSQL is not ready"
+        }
+
+    - name: Initialize database
+      shell: bash
+      run: |
+          export PGPASSWORD="${{ env.POSTGRES_PASSWORD }}"
+
+          "$PGBIN/createdb" -h localhost -U postgres test
+          
+    - name: Build tests
+      working-directory: Tests
+      run: |
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} -G "Ninja" ..
+          cmake --build . -j
+          cmake --install .
+
+    - name: Tests
+      working-directory: Tests/build/bin
+      shell: cmd
+      run: |
+          start ${{ github.workspace }}\Redis-${{ env.REDIS_VERSION }}-Windows-x64-msys2\redis-server --port 8080 --requirepass password
+          wait-for-service redis://localhost:8080
+          .\Tests.exe
+
+
+  windows-aarch64-tests:
+    runs-on: windows-11-arm
+    needs: windows-aarch64-build
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+
+    env:
+      REDIS_VERSION: 8.0.5
+      POSTGRES_PASSWORD: root
+
+    steps:
+    - uses: actions/checkout@v7
+    
+    - name: Get Redis
+      uses: robinraju/release-downloader@v1.11
+      with:
+        repository: redis-windows/redis-windows
+        extract: true
+        tag: ${{ env.REDIS_VERSION }}
+        fileName: Redis-${{ env.REDIS_VERSION }}-Windows-x64-msys2.zip
+        
+    - name: Download artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ matrix.configuration }}_WindowsARM
         path: Databases
         
     - name: Enable NMake
@@ -317,7 +416,8 @@ jobs:
       windows-tests,
       linux-tests,
       linux-aarch64-tests,
-      android-build
+      android-build,
+      windows-aarch64-tests
     ]
     runs-on: ubuntu-latest
 

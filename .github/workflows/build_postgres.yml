@@ -30,7 +30,6 @@ jobs:
         meson setup build --prefix="$(pwd)/build" --buildtype=release -Dssl=none -Dreadline=disabled -Dicu=disabled
         ninja -C build libpq
         ninja -C build install
-        ls build/lib
 
     - name: Upload Postgres
       uses: actions/upload-artifact@v7
@@ -51,6 +50,8 @@ jobs:
         
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
 
     - name: Build
       run: |
@@ -60,7 +61,6 @@ jobs:
         meson setup build --prefix="$(pwd)/build" --buildtype=release -Dssl=none -Dreadline=disabled -Dicu=disabled
         ninja -C build libpq
         ninja -C build install
-        ls build/lib
 
     - name: Upload Postgres
       uses: actions/upload-artifact@v7
