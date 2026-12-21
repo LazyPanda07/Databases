@@ -32,9 +32,15 @@ jobs:
         ref: ${{ env.HIREDIS_TAG }}
   
     - name: Enable NMake
-      if: ${{ matrix.config.os == 'windows-latest' || matrix.config.os == 'windows-11-arm' }}
+      if: ${{ matrix.config.os == 'windows-latest' }}
       uses: ilammy/msvc-dev-cmd@v1.13.0
     
+    - name: Enable NMake
+      if: ${{ matrix.config.os == 'windows-11-arm' }}
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
+
     - name: Export Android build parameters
       if: ${{ contains(matrix.config.artifact-name, 'android') }}
       shell: bash
