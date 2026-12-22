@@ -17,7 +17,7 @@ add_executable(
 
 if (${WITH_REDIS})
 	target_sources(
-		${PROJECT_NAME} PRIVATE
+		${PROJECT_NAME} PUBLIC
 		redis.cpp
 	)
 
@@ -29,7 +29,7 @@ endif()
 
 if (${WITH_POSTGRES})
 	target_sources(
-		${PROJECT_NAME} PRIVATE
+		${PROJECT_NAME} PUBLIC
 		postgres.cpp
 	)
 
