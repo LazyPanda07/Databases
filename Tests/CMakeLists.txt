@@ -13,39 +13,16 @@ add_executable(
 	${PROJECT_NAME}
 	main.cpp
 	sqlite.cpp
+	postgres.cpp
+	redis.cpp
 )
 
 if (${WITH_REDIS})
-	target_sources(
-		${PROJECT_NAME} PUBLIC
-		redis.cpp
-	)
-
-	target_link_libraries(
-		${PROJECT_NAME} PRIVATE
-		hiredis
-	)
+	add_definitions(-D__WITH_REDIS__)
 endif()
 
 if (${WITH_POSTGRES})
-	target_sources(
-		${PROJECT_NAME} PUBLIC
-		postgres.cpp
-	)
-
-	if (UNIX)
-		target_link_libraries(
-			${PROJECT_NAME} PRIVATE
-			pq
-			pgcommon_shlib
-			pgport_shlib
-		)
-	elseif(WIN32)
-		target_link_libraries(
-			${PROJECT_NAME} PRIVATE
-			libpq
-		)
-	endif()
+	add_definitions(-D__WITH_POSTGRES__)
 endif()
 
 include(FetchContent)
@@ -72,9 +49,24 @@ target_link_libraries(
 	${PROJECT_NAME} PRIVATE
 	Databases
 	sqlite3
+	hiredis
 	gtest
 	gtest_main
 )
+
+if (UNIX)
+	target_link_libraries(
+		${PROJECT_NAME} PRIVATE
+		pq
+		pgcommon_shlib
+		pgport_shlib
+	)
+elseif(WIN32)
+	target_link_libraries(
+		${PROJECT_NAME} PRIVATE
+		libpq
+	)
+endif()
 
 if (WIN32)
 	target_link_libraries(

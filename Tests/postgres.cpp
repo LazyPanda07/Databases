@@ -6,6 +6,7 @@
 #include <Queries/CreateTableQuery.h>
 #include <Exceptions/DatabaseException.h>
 
+#ifdef __WITH_POSTGRES__
 static std::shared_ptr<database::Database> db;
 
 TEST(Postgres, CreateDatabase)
@@ -131,3 +132,4 @@ TEST(Postgres, Contains)
 	ASSERT_TRUE(db->contains("test_table", &table));
 	ASSERT_NE(table, nullptr);
 }
+#endif

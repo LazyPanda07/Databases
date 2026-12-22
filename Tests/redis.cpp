@@ -8,6 +8,7 @@
 #include <Implementations/RedisTable.h>
 #include <Queries/CreateTableQuery.h>
 
+#ifdef __WITH_REDIS__
 static std::shared_ptr<database::Database> db;
 
 TEST(Redis, CreateDatabase)
@@ -142,3 +143,4 @@ TEST(Redis, Mget)
 	ASSERT_EQ(result.at("2").get<std::string>(), "second");
 	ASSERT_EQ(result.at("3").get<bool>(), false);
 }
+#endif
