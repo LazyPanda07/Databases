@@ -103,8 +103,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y $(ProjectDir)vendor\sqlite3\dll\sqlite3.dll $(OutDir)
-xcopy /y $(ProjectDir)vendor\postgres\dll\libpq.dll $(OutDir)</Command>
+      <Command>xcopy /y $(ProjectDir)vendor\sqlite3\dll\Windows-$(Platform)\sqlite3.dll $(OutDir)
+xcopy /y $(ProjectDir)vendor\postgres\dll\Windows-$(Platform)\libpq.dll $(OutDir)</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -126,8 +126,8 @@ xcopy /y $(ProjectDir)vendor\postgres\dll\libpq.dll $(OutDir)</Command>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y $(ProjectDir)vendor\sqlite3\dll\sqlite3.dll $(OutDir)
-xcopy /y $(ProjectDir)vendor\postgres\dll\libpq.dll $(OutDir)</Command>
+      <Command>xcopy /y $(ProjectDir)vendor\sqlite3\dll\Windows-$(Platform)\sqlite3.dll $(OutDir)
+xcopy /y $(ProjectDir)vendor\postgres\dll\Windows-$(Platform)\libpq.dll $(OutDir)</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
