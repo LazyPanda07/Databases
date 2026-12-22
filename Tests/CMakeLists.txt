@@ -4,6 +4,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(DATABASES_DIR ${CMAKE_SOURCE_DIR}/../Databases)
 set(CMAKE_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/bin)
 set(GTEST_VERSION 1.18.0)
+option(WITH_REDIS "" ON)
+option(WITH_POSTGRES "" ON)
 
 project(Tests)
 
@@ -11,9 +13,40 @@ add_executable(
 	${PROJECT_NAME}
 	main.cpp
 	sqlite.cpp
-	postgres.cpp
-	redis.cpp
 )
+
+if (${WITH_REDIS})
+	target_sources(
+		${PROJECT_NAME} PRIVATE
+		redis.cpp
+	)
+
+	target_link_libraries(
+		${PROJECT_NAME} PRIVATE
+		hiredis
+	)
+endif()
+
+if (${WITH_POSTGRES})
+	target_sources(
+		${PROJECT_NAME} PRIVATE
+		postgres.cpp
+	)
+
+	if (UNIX)
+		target_link_libraries(
+			${PROJECT_NAME} PRIVATE
+			pq
+			pgcommon_shlib
+			pgport_shlib
+		)
+	elseif(WIN32)
+		target_link_libraries(
+			${PROJECT_NAME} PRIVATE
+			libpq
+		)
+	endif()
+endif()
 
 include(FetchContent)
 
@@ -39,24 +72,9 @@ target_link_libraries(
 	${PROJECT_NAME} PRIVATE
 	Databases
 	sqlite3
-	hiredis
 	gtest
 	gtest_main
 )
-
-if (UNIX)
-	target_link_libraries(
-		${PROJECT_NAME} PRIVATE
-		pq
-		pgcommon_shlib
-		pgport_shlib
-	)
-elseif(WIN32)
-	target_link_libraries(
-		${PROJECT_NAME} PRIVATE
-		libpq
-	)
-endif()
 
 if (WIN32)
 	target_link_libraries(
